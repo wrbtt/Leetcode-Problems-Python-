@@ -124,7 +124,7 @@ def group_by_first_letter(words: list[str]) -> dict[str, list[str]]:
     res = {}
     for word in words:
         if not word: # Защита от пустых строк '' в списке
-            continue
+            datainue
         first_letter = word[0]
         #! если ключа нет - создаст пустой список, затем добавит туда слово
         res.setdefault(first_letter, []).append(word)
@@ -260,5 +260,387 @@ def employees_dict(emp: dict[str]) -> dict[str, list[str]]:
     return res
 
 
+# if __name__ == '__main__':
+#     print(employees_dict(employees))
+
+
+
+
+
+
+#! 6. Подсчет частоты слов
+# Дан список слов. Вернуть словарь, где ключ - слово, а значение -
+# сколько раз оно встретилось
+
+
+def word_counter(data: list[str]) -> dict[str, int]:
+    if not isinstance(data, list):
+        raise TypeError('')
+    if not data:
+        raise ValueError('')
+
+
+    res: dict[str, int] = {}
+    for item in data:
+        #! 0 - значение по умолчанию, которое вернется,
+        #! если ключа item еще нет в словаре,
+        #! а '+1' - это увеличение счетчика на единицу за 
+        #! текущую находку.
+        res[item] = res.get(item, 0) + 1
+
+    return res
+
+
+#! ЧЕРЕЗ Counter модуля collections
+from collections import Counter
+def w_coll_counter(data: list[str]) -> dict[str, int]:
+
+    res: dict[str, int] = dict(Counter(data))
+
+
+
+#! Задача про list, но оставил, для справки!!!!
+def w_counter(data: dict[str, str]) -> dict[str, int]:
+    ...
+    res: dict[str, int] = {k: len(v) for k, v in data.items()}
+    return res
+
+
 if __name__ == '__main__':
-    print(employees_dict(employees))
+    items = ['apple', 'banana', 'apple', 'orange', 'banana', 'apple']
+    print(word_counter(items))
+
+
+#! БЕЗ ФУНКЦИЙ (Чисто цикл)
+
+def alg_counter(data: list[str]) -> dict[str, int]:
+    res: dict[str, int] = {}
+
+    for item in data:
+        if item in res:
+            # если есть - увеличиваем кол-во
+            res[item] += 1
+        else:
+            res[item] = 1
+
+
+#! Если список отсортирован!
+def alg_counter_sort(data: list[str]) -> dict[str, int]:
+
+    res: dict[str, int] = {}
+    if data:
+        count = 0
+        for i in range(len(data) - 1):
+            if data[i] == data[i+1]:
+                count += 1
+            else:
+                # если элемент уникален.
+                res[data[i]] = count
+                count = 1
+
+        res[data[-1]] = count #! записываем последний элемент
+        #! после цикла
+
+
+
+
+#! 7. Группировка по длине слова (с фильтрацией)
+# Собрать словарь: ключ - длина слова, значение - список 
+# уникальных слов такой длины в нижнем регистре. Слова
+# короче 3 букв не добавлять.
+
+# Ожидаемый результат: {3: ['cat', 'dog', 'ant']
+#                       8: ['elephant'],
+#                       4: ['lion']}
+
+
+def group_dict_with_filter(data: list[str]) -> dict[int, list[str]]:
+    if not isinstance(data, list):
+        raise TypeError('')
+    if not data:
+        raise ValueError('')
+
+
+    res: dict[int, list[str]] = {}
+    
+    for item in data:
+        word = item.lower()
+        length = len(word)
+
+        if length >= 3:
+            words_list = res.setdefault(length, [])
+
+            if word not in words_list:
+                words_list.append(word)
+
+    return res
+
+    # for item in data:
+    #     if len(word) >= 3:
+    #         wl = res.setdefault(len(word), [])
+
+    #         if item.lower() not in wl:
+    #             wl.append(item.lower())
+
+    # return res
+
+    
+
+if __name__ == '__main__':
+    words = ['Cat', 'dog', 'ELEPHANT', 'cat', 'ant', 'ox',
+        'Lion', 'a']
+
+    print(group_dict_with_filter(words))
+
+
+
+#! Через defaultdict (самый быстрый и популярный в проде)
+from collections import defaultdict
+
+#! defaultdict - умный словарь из модуля collections,
+#! который сам автоматически создает пустое значение
+#! для нового ключа, если вы пытаетесь обратиться к ключу,
+#! которого в словаре еще нет.
+
+#!  обычный dict при обращении к несуществующему ключу
+# сразу падает с ошибкой KeyError. А defaultdict не падает - 
+# он вызывает переданную ему фабрику (в нашем случае list),
+# создает новый пустой список [], кладет его под этим
+# ключом и сразу позволяет сделать .append()
+
+def coll_defaultdict_group(data: list[str]) -> dict[int, str]:
+    ...
+    #! правая часть: "Каждый раз, когда встретишь незнакомый
+    #! ключ, вызови list() и положи туда пустой список".
+    # res: defaultdict[int, list[str]] = defaultdict(list)
+
+    #! В контексте этой задачи - множество set
+    # чтобы оставить уникальные элементы за О(1)
+    res: defaultdict[int, set[str]] = defaultdict(set)
+    
+    for item in data:
+        if len(item) >= 3:
+            res[len(item)].add(item.lower())
+
+    return {length: list(item_set) for length, item_set 
+        in res.items()}
+
+
+# if __name__ == '__main__':
+#     words = ['Cat', 'dog', 'ELEPHANT', 'cat', 'ant', 'ox',
+#     'Lion', 'a']
+
+#     print(coll_defaultdict_group(words))
+
+
+#! Ну или с проверкой на наличие (без set)
+def coll_dfd_group(data: list[str]) -> dict[int, str]:
+
+    res: defaultdict[int, list[str]] = defaultdict(list)
+
+    for item in data:
+        length = len(item)
+        if length >= 3 and item.lower() not in res[length]:
+            res[length].append(item.lower())
+
+    return dict(res)
+
+if __name__ == '__main__':
+    words = ['Cat', 'dog', 'ELEPHANT', 'cat', 'ant', 'ox',
+    'Lion', 'a']
+
+    # print(coll_dfd_group(words))
+
+
+
+#! Предварительно убирает дубликаты из входного списка
+#! через dict.fromkeys(...) и проверка внутри цикла вообще
+#! не нужна, а исходный порядок сохранится:
+
+
+# words = ["cat", "dog", "cat", "bird"]
+#!    dict.fromkeys(words)
+#  Питон создает: {'cat': None, 'dog': None, 'bird': None}
+#
+# Повторное "cat" перезаписывает само себя на том же месте,
+#   не меняя порядок.
+#
+
+from collections import defaultdict
+
+def group_unique_words(data: list[str]) -> dict[int, list[str]]:
+
+    res: defaultdict[int, list[str]] = defaultdict(list)
+
+    # dict.fromkeys(data) убираем дубликаты заранее, сохраняя
+    # порядок
+    for item in dict.fromkeys(data):
+        res[len(item)].append(item.lower())
+
+    return dict(res)
+
+
+
+#! 8. Подсчет общей выручки по товарам
+# Дан список кортежей (товар, количество, цена_за_штуку).
+# Верните словарь с общей выручкой по каждому товару.
+
+sales = [
+    ('Яблоки', 3, 100),
+    ('Бананы', 2, 150),
+    ('Яблоки', 5, 100),
+    ('Груши', 1, 200),
+    ('Бананы', 4, 150),
+]
+
+# Ожидаемый результат: { 'Яблоки': 800, 
+#                        'Бананы': 900, 
+#                        'Груши': 200                
+#                      }
+
+
+
+def revenue_calculation(products: list[tuple[str, int, int]]) -> dict[str, int]:
+    if not isinstance(products, list):
+        raise TypeError('')
+    if not products:
+        raise ValueError('')
+
+    res: dict[str, int] = {}
+
+    # проверки не нужны, тк результатом являеется словарь
+    # а в словаре все ключи - уникальны.
+    #! Через распаковку кортежа
+    for name, count, price in products:
+        res[name] = res.get(name, 0) + (price * count)
+
+    return res
+
+
+# if __name__ == '__main__':
+#     print(revenue_calculation(sales))
+
+
+#! Через обращение по индексам 
+
+def revenue_calculation_idx(products: list[tuple[str, int, int]]) -> dict[str, int]:
+    res: dict[str, int] = {}
+
+    for row in products:
+        name = row[0]
+        price = row[1]
+        count = row[2]
+        res[name] = res.get(name, 0) + (price * count)
+
+    return res
+
+
+#! defaultdict 
+
+from collections import defaultdict
+
+def sum_products(products: list[tuple[str, int, int]]) -> dict[str, int]:
+
+    res: defaultdict[str, int] = defaultdict(int)
+
+    for name, price, count in products:
+        res[name] += price * count
+
+    return dict(res)
+
+
+
+
+
+#! 9. Фильтрация словаря через
+
+# С помощью генератора словаря оставьте только студентов
+# с баллом 4.5 и выше, переведя их имена в верхний регистр.
+
+grades = {
+    'Иван': 4.2,
+    'Мария': 4.8,
+    'Петр': 3.9,
+    'Елена': 4.5,
+    'Олег': 5.0
+}
+
+# Ожидаемый результат: 
+#   {'МАРИЯ': 4.8, 'ЕЛЕНА': 4.5, 'ОЛЕГ': 5.0}
+#
+
+def students_grades_uppercase(data: dict[str, int]) -> dict[str, int]:
+    if not isinstance(data, dict):
+        raise TypeError('')
+    if not data:
+        raise ValueError('')
+
+
+    student_upper_n_grades : dict[str, float] = {
+        name.upper(): grade for name, grade in data.items()
+        if grade >= 4.5
+    }
+
+    return student_upper_n_grades
+
+# if __name__ == '__main__':
+#     print(students_grades_uppercase(grades))
+
+
+
+#! 10. Объединение двух словарей со сложением значений
+# Объедините два словаря со складскими остатками:
+# Если товар есть на обоих складах, сложите его количество
+
+main_stock = {'ноутбук': 5, 'мышь': 12, 'клавиатура': 8}
+backup_stock = {'мышь': 4, 'монитор': 3, 'ноутбук': 2}
+
+# Ожидаемый результат: 
+#  { 'ноутбук': 7, 
+#    'мышь': 16,
+#    'клавиатура': 8,
+#    'монитор': 3
+#  }
+
+def merging_two_dict(first_dict: dict[str, int], second_dict: dict[str, int]) -> dict[str,int]:
+    if not (isinstance(first_dict, dict) and isinstance(second_dict, dict)):
+        raise TypeError('')
+
+    if not (first_dict and second_dict):
+        raise ValueError('')
+
+   
+    merged = {
+        k: first_dict.get(k, 0) + second_dict.get(k, 0)
+        for k in first_dict.keys() | second_dict.keys()
+    }
+
+    return merged
+
+# if __name__ == '__main__':
+#     print(merging_two_dict(main_stock, backup_stock))
+
+
+#! Объединение множеств через | возвращает
+#! set, поэтому порядок товаров в итоговом словаре становится
+#! произвольным (на каждый запуск он может меняться)
+
+#! Если нужен предсказуемый порядок лучше использовать
+#  dict.fromkeys():
+
+def merging_two_dict(
+    first_dict: dict[str, int],
+    second_dict: dict[str, int]
+) -> dict[str, int]:
+
+    if not isinstance(first_dict, dict) or not isinstance(second_dict, dict):
+        raise TypeError('')
+    
+    all_keys = dict.fromkeys([*first_dict, *second_dict])
+    return {
+        k: first_dict.get(k, 0) + second_dict.get(k, 0)
+        for k in all_keys
+    }
+
+if __name__ == '__main__':
+    print(merging_two_dict(main_stock, backup_stock))
