@@ -644,3 +644,116 @@ def merging_two_dict(
 
 if __name__ == '__main__':
     print(merging_two_dict(main_stock, backup_stock))
+
+
+
+
+#! 11. Поиск самого дорогого товара
+# Найти и вернуть название (ключ) самого дорогого товара.
+
+prices = {
+    'Кофе': 450,
+    'Чай': 320,
+    'Какао': 580,
+    'Матча': 510,
+}
+
+def find_key(data: dict[str, int]) -> str:
+
+    #! (next(iter())) - не копирует весь словарь в памяти,
+    #! а мгновенно забирает только первое значение.
+    max_k, max_v = next(iter(data.items()))
+
+    for k, v in data.items():
+        if v > max_v:
+            max_v = v
+            max_k = k
+
+    return max_k
+
+# if __name__ == '__main__':
+#     print(find_key(prices)) 
+
+
+
+def find_key(data: dict[str, int]) -> str:
+    return max(data, key=data.get) if data else ''
+
+
+#! mypy / Pyright
+# В строгом режиме проверки типов запись 
+#   key=data.get иногда вызывает предупреждение, тк 
+# метод dict.get теоритически может вернуть None. 
+
+def find_key(data: dict[str, int]) -> str | None:
+    return max(data.items(), key=lambda item: item[1])[0] if data else None
+
+
+#!!!!!!!!!!!!!!!!!!
+# Мой вопрос касательно max(data.items(), key=lambda item: ...)
+#! Зачем здесь lambda?
+#
+#   она нужна тк max() ожидает в аргументе key именно функцию
+#   (правило вычисления), а если бы мы написали:
+#  
+#   key=item[1] - это попытка сразу взять элемент у несуществующей
+#   переменной item.
+
+#! lambda -> буквально
+def get_price(item):
+    return item[1]
+
+#! и затем: max(data.items(), key=get_price)
+#!
+#! ну или max(data.items(), key=lambda item: item[1])
+
+    
+# if __name__ == '__main__':
+#     print(find_key(prices))
+
+
+
+#! ЕСЛИ НЕ ХОЧЕТСЯ ПИСАТЬ lambda
+
+from operator import itemgetter
+
+def another_func(data: dict[str, int]) -> str:
+    return max(data.items(), key=itemgetter(1))[0]
+
+
+
+
+#! 12. Вложенные словари (группировка оценок по предметам)
+# Собрать словарь, где ключ - предмет, а значение - список
+# всех оценок по этому предмету от всех учеников.
+
+students = {
+    'Алиса': {'математика': 5, 'физика': 4},
+    'Боб': {'математика': 3, 'физика': 5, 'химия': 4},
+    'Чарли': {'математика': 4, 'химия': 5},
+}
+
+# Ожидаемый результат: {'математика': [5, 3, 4], 
+#                       'физика': [4, 5], 
+#                       'химия': [4, 5]
+#                       }
+
+def sum_of_grades(stud: dict[str, dict[str, int]]) -> dict[str, int]:
+
+    if not isinstance(stud, dict):
+        raise TypeError('')
+
+    if not stud:
+        raise ValueError('')
+
+    res: [str, list[int]] = {}
+
+    for inner in stud.values(): # inner - внутр словарь.
+        for subj, grade in inner.items():
+            res.setdefault(subj, []).append(grade)
+
+    return res
+
+
+if __name__ == '__main__':
+    print(sum_of_grades(students))
